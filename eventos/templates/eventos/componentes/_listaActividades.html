@@ -3,9 +3,10 @@
          {% if filtrable == 'si' %}
              x-data="{ 
                  cat: '{{ actividad.categoria|escapejs }}', 
+                 turno: '{{ actividad.turno|escapejs }}',
                  texto: '{{ actividad.titulo|escapejs }} {{ actividad.resumen|escapejs }} {{ actividad.contenido|striptags|escapejs }}' 
              }"
-             x-show="coincide(cat, texto)"
+             x-show="coincide(cat, texto) && (typeof turnoActivo === 'undefined' || turnoActivo === 'todos' || turnoActivo === turno)"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100"

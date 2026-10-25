@@ -92,7 +92,11 @@ class Actividad(models.Model):
     @property
     def turno(self):
         fecha_local = timezone.localtime(self.fecha_celebracion) if timezone.is_aware(self.fecha_celebracion) else self.fecha_celebracion
-        return "manana" if fecha_local.hour < 15 else "tarde"
+        if fecha_local.hour < 15:
+            return "manana"
+        elif fecha_local.hour < 20:
+            return "tarde"
+        return "noche"
 
     def __str__(self):
         return f"{self.titulo} ({self.evento.titulo})"

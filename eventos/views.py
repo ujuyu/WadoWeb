@@ -41,34 +41,26 @@ class ActividadesEventoView(ListView):
     model = Actividad
     template_name = "eventos/componentes/_listaActividades.html"
     context_object_name = "actividades"
+    turnos = {'manana':'Mañana', 'tarde': 'Tarde', 'noche':  'Noche', 'todos': 'Todos'}
 
     def setup(self, request, *args, **kwargs):
         super().setup(request, *args, **kwargs)
         self.fecha_param = request.GET.get("fecha", "")
-        turno = request.GET.get("turno", "")
         filtrable = request.GET.get("filtrable", "no")
-        self.turno_actual = turno if turno in ("manana", "tarde") else ""
         self.filtrable = filtrable if filtrable in ("si", "no") else "no"
 
     def get_queryset(self):
         qs = super().get_queryset().filter(evento__slug=self.kwargs.get("slug")).order_by("fecha_celebracion")
-        actividades = list(qs)
-        resultado = []
-        for act in actividades:
-            fecha_local = timezone.localtime(act.fecha_celebracion) if timezone.is_aware(act.fecha_celebracion) else act.fecha_celebracion
-            if self.fecha_param and fecha_local.strftime("%Y-%m-%d") != self.fecha_param:
-                continue
-            if self.turno_actual == "manana" and fecha_local.hour >= 15:
-                continue
-            if self.turno_actual == "tarde" and fecha_local.hour < 15:
-                continue
-            resultado.append(act)
-        return resultado
+        if not self.fecha_param:
+            return qs
+        return [
+            act for act in qs
+            if (timezone.localtime(act.fecha_celebracion) if timezone.is_aware(act.fecha_celebracion) else act.fecha_celebracion).strftime("%Y-%m-%d") == self.fecha_param
+        ]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["filtrable"] = self.filtrable
-        context["turno_actual"] = self.turno_actual
         context["fecha_actual"] = self.fecha_param
         return context
 

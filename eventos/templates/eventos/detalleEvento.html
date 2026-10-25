@@ -301,14 +301,19 @@
                         {% for dia in dias_actividades %}
                             {% with fecha_str=dia|date:"Y-m-d" %}
                                 <div x-show="diaActivo === '{{ fecha_str }}'"
-                                     x-data="{ turnoActivo: 'manana' }"
+                                     x-data="{ turnoActivo: 'manana',
+                                                icono: {
+                                                    'manana': 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
+                                                    'tarde':  'M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z',
+                                                }
+                                            }"
                                      x-transition:enter="transition ease-out duration-200"
                                      x-transition:enter-start="opacity-0 translate-y-1"
                                      x-transition:enter-end="opacity-100 translate-y-0"
                                      class="bg-base-200/40 border border-base-300 rounded-box">
 
                                     <!-- 2. Subpestañas: Mañana y Tarde -->
-                                    <div class="flex justify-center mb-6">
+                                    <div class="flex justify-center my-4">
                                         <div role="tablist" aria-label="Horario del día {{ dia|date:'j \d\e F' }}" class="tabs tabs-box bg-base-200 p-1 gap-1.5">
                                             <button type="button"
                                                     role="tab"
@@ -317,7 +322,7 @@
                                                     :aria-selected="turnoActivo === 'manana'"
                                                     @click="turnoActivo = 'manana'; $nextTick(() => window.dispatchEvent(new Event('scroll')))">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="icono['manana']" />
                                                 </svg>
                                                 Mañana
                                             </button>
@@ -329,26 +334,17 @@
                                                     :aria-selected="turnoActivo === 'tarde'"
                                                     @click="turnoActivo = 'tarde'; $nextTick(() => window.dispatchEvent(new Event('scroll')))">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="icono['tarde']" />
                                                 </svg>
                                                 Tarde
                                             </button>
                                         </div>
                                     </div>
 
-                                    <!-- 3. Filtro reutilizando _listadoFiltrable.html para Mañana -->
-                                    <div x-show="turnoActivo === 'manana'">
-                                        {% with url_manana=base_actividades_url|add:"?fecha="|add:fecha_str|add:"&turno=manana&filtrable=si" %}
-                                            {% include 'componentes/_listadoFiltrable.html' with categorias=categorias_actividad organizacion="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch" urlLista=url_manana %}
-                                        {% endwith %}
-                                    </div>
-
-                                    <!-- 3. Filtro reutilizando _listadoFiltrable.html para Tarde -->
-                                    <div x-show="turnoActivo === 'tarde'" style="display: none;">
-                                        {% with url_tarde=base_actividades_url|add:"?fecha="|add:fecha_str|add:"&turno=tarde&filtrable=si" %}
-                                            {% include 'componentes/_listadoFiltrable.html' with categorias=categorias_actividad organizacion="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch" urlLista=url_tarde %}
-                                        {% endwith %}
-                                    </div>
+                                    <!-- 3. Filtro reutilizando _listadoFiltrable.html (una sola carga por día) -->
+                                    {% with url_dia=base_actividades_url|add:"?fecha="|add:fecha_str|add:"&filtrable=si" %}
+                                        {% include 'componentes/_listadoFiltrable.html' with categorias=categorias_actividad organizacion="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch" urlLista=url_dia %}
+                                    {% endwith %}
 
                                 </div>
                             {% endwith %}
