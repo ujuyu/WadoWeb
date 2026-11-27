@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-
+    {% include 'componentes/_rotuloAviso.html' with texto=rotulo.texto enlace=rotulo.enlace activo=rotulo.activo %}
     <section class="my-8 relative w-full">
         {% include 'core/componentes/_carrousel.html' %}
     </section>
@@ -12,9 +12,9 @@
                     xl:grid-cols-[1fr_minmax(0,80rem)_1fr]
                     2xl:grid-cols-[minmax(0,15rem)_1fr_minmax(0,15rem)] 
                     items-stretch">
-            {% include 'core/componentes/_bandas_laterales.html' with stroke_1="stroke-red-500" stroke_2="stroke-orange-500" stroke_3="stroke-yellow-400"%}
+            {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-red-500" stroke_2="stroke-orange-500" stroke_3="stroke-yellow-400"%}
             <div>
-                {% include 'core/componentes/_titulo_art.html' with titulo="Noticias" enlace=True %}
+                {% include 'componentes/_titulo_art.html' with titulo="Noticias" enlace=True %}
                 <div id="noticias-container" 
                     class="my-8 flex flex-col gap-4 w-full items-center px-2"
                     hx-get="{% url 'noticias:htmx_ultimas_noticias' %}?numero=3&filtrable='no'"
@@ -27,7 +27,7 @@
                     </div>
                 </div>
             </div>
-            {% include 'core/componentes/_bandas_laterales.html' with stroke_1="stroke-green-500" stroke_2="stroke-blue-500" stroke_3="stroke-purple-600"%}
+            {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-green-500" stroke_2="stroke-blue-500" stroke_3="stroke-purple-600"%}
         </div>
     </section>
     <section class="relative w-full overflow-hidden">
@@ -36,9 +36,9 @@
                     xl:grid-cols-[1fr_minmax(0,80rem)_1fr]
                     2xl:grid-cols-[minmax(0,15rem)_1fr_minmax(0,15rem)] 
                     items-stretch">
-            {% include 'core/componentes/_bandas_laterales.html' with stroke_1="stroke-red-500" stroke_2="stroke-orange-500" stroke_3="stroke-yellow-400"%}
+            {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-red-500" stroke_2="stroke-orange-500" stroke_3="stroke-yellow-400"%}
             <div>
-                {% include 'core/componentes/_titulo_art.html' with titulo="Eventos" enlace=True %}
+                {% include 'componentes/_titulo_art.html' with titulo="Eventos" enlace=True %}
                 <div id="eventos-container"
                     class="my-8 flex flex-row flex-wrap gap-4 w-full justify-around items-center"
                     hx-get="{% url 'eventos:htmx_ultimos_eventos' %}?tipo=futuros&filtrable=no"
@@ -51,7 +51,7 @@
                     </div>
                 </div>
             </div>
-            {% include 'core/componentes/_bandas_laterales.html' with stroke_1="stroke-green-500" stroke_2="stroke-blue-500" stroke_3="stroke-purple-600"%}
+            {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-green-500" stroke_2="stroke-blue-500" stroke_3="stroke-purple-600"%}
         </div>
     </section>
 {% endblock %}

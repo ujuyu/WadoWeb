@@ -30,6 +30,35 @@
     min-height: calc(100vh - 4rem);
   }
 
+  /* Animación de marquesina para el rótulo de aviso */
+  @keyframes rotulo-marquee {
+    0% {
+      transform: translate3d(0%, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rotulo-marquee-track {
+      will-change: transform;
+      animation: rotulo-marquee 80s linear infinite;
+    }
+
+    .rotulo-marquee-track:hover,
+    .rotulo-marquee-track:focus-within {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rotulo-marquee-track {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+
   /* Soporte CKEditor 5 en contenedores .prose */
   .prose figure.image {
     display: table;

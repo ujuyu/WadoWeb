@@ -31,7 +31,7 @@
             xl:grid-cols-[1fr_minmax(0,80rem)_1fr]
             2xl:grid-cols-[minmax(0,15rem)_1fr_minmax(0,15rem)] 
             items-stretch">
-    {% include 'core/componentes/_bandas_laterales.html' with stroke_1="stroke-red-500" stroke_2="stroke-orange-500" stroke_3="stroke-yellow-400" %}
+    {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-red-500" stroke_2="stroke-orange-500" stroke_3="stroke-yellow-400" %}
 
     <div class="">
         <!-- Migas de pan (Breadcrumbs) -->
@@ -229,7 +229,7 @@
             <!-- Imagen / Cartel del Evento -->
             {% if evento.imagen %}
                 <div class="px-6 sm:px-8">
-                    <figure class="relative overflow-hidden rounded-box bg-base-200/50 w-full max-h-[520px] flex items-center justify-center cursor-zoom-in group shadow-inner"
+                    <figure class="relative overflow-hidden rounded-box bg-base-200/50 w-full max-h-130 flex items-center justify-center cursor-zoom-in group shadow-inner"
                             onclick="document.getElementById('modal_cartel_evento').showModal()"
                             role="button"
                             tabindex="0"
@@ -237,7 +237,7 @@
                             aria-label="Ampliar cartel promocional de {{ evento.titulo }}">
                         <img src="{{ evento.imagen.url }}"
                              alt="Cartel promocional de {{ evento.titulo }}"
-                             class="w-full h-auto max-h-[520px] object-contain transition-transform duration-500 ease-out group-hover:scale-[1.01]"
+                             class="w-full h-auto max-h-130 object-contain transition-transform duration-500 ease-out group-hover:scale-[1.01]"
                              loading="lazy">
                         <div class="absolute bottom-4 right-4 badge badge-neutral bg-neutral/80 backdrop-blur-md text-xs py-3 px-3 gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity">
                             <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -390,7 +390,7 @@
         </article>
     </div>
 
-    {% include 'core/componentes/_bandas_laterales.html' with stroke_1="stroke-green-500" stroke_2="stroke-blue-500" stroke_3="stroke-purple-600" %}
+    {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-green-500" stroke_2="stroke-blue-500" stroke_3="stroke-purple-600" %}
 </div>
 
 <!-- Modal DaisyUI para visualización completa del Cartel -->

@@ -40,6 +40,7 @@ UTILITY_URLS = [
 ]
 
 # 4. Registro de las URLS de las apps que van a servir algún contenido aunque no se navege a ellas (imprescindible)
+# permite que se llame a esas apps desde código HTMX desde otras partes de la aplicación
 REGISTRO_URLS = [
     path('noticias/', include('noticias.urls')),
     path('eventos/', include('eventos.urls')),

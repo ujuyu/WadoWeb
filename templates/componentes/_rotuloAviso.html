@@ -1,0 +1,63 @@
+{% comment %}
+  Componente: Rótulo de Aviso (_rotuloAviso.html)
+  Acepta variables por `include ... with` (texto, enlace, activo)
+  o globales desde context_processors (ROTULO_TEXTO, ROTULO_ENLACE, ROTULO_ACTIVO).
+{% endcomment %}
+{% with mostrar=activo texto_aviso=texto url_aviso=enlace %}
+{% if mostrar and texto_aviso %}
+<aside aria-label="Aviso importante" class="relative w-full overflow-hidden bg-gradient-rainbow text-white shadow-md border-y border-white/25 select-none">
+  <!-- Capa sutil para garantizar contraste de lectura sobre todos los tonos del arcoíris -->
+  <div class="bg-neutral-950/25 backdrop-blur-[1px]">
+    {% if url_aviso %}
+    <a href="{{ url_aviso }}"
+       class="group block w-full py-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset transition-colors hover:bg-neutral-950/20">
+    {% else %}
+    <div class="w-full py-2.5">
+    {% endif %}
+
+      <!-- Pista de marquesina compuesta por 2 mitades idénticas para un bucle infinito sin saltos -->
+      <div class="rotulo-marquee-track flex w-max items-center motion-reduce:w-full motion-reduce:justify-center">
+        {% for mitad in "12" %}
+        <div class="flex shrink-0 items-center {% if forloop.first %}motion-reduce:w-full motion-reduce:justify-center{% else %}motion-reduce:hidden{% endif %}"
+             {% if not forloop.first %}aria-hidden="true"{% endif %}>
+          {% for i in "12345678" %}
+          <div class="flex items-center justify-center gap-3 px-4 shrink-0 {% if forloop.parentloop.first and forloop.first %}motion-reduce:shrink motion-reduce:px-4 motion-reduce:text-center{% else %}motion-reduce:hidden{% endif %}"
+               {% if not forloop.parentloop.first or not forloop.first %}aria-hidden="true"{% endif %}>
+            
+
+
+
+
+            <span class="text-sm sm:text-base md:text-lg font-extrabold tracking-wide drop-shadow-sm whitespace-nowrap {% if forloop.parentloop.first and forloop.first %}motion-reduce:whitespace-normal{% endif %} group-hover:underline decoration-2 underline-offset-4">
+              {{ texto_aviso }}
+            </span>
+
+            {% if url_aviso %}
+            <span class="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider backdrop-blur-xs transition-transform group-hover:translate-x-1 shrink-0">
+              Ir
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+              </svg>
+            </span>
+            {% endif %}
+
+            <span class="ml-6 inline-flex items-center text-yellow-200 drop-shadow-sm {% if forloop.parentloop.first and forloop.first %}motion-reduce:hidden{% endif %}" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+                <path fill-rule="evenodd" d="M9 4.5a.75.75 0 0 1 .721.544l.813 2.846a3.75 3.75 0 0 0 2.576 2.576l2.846.813a.75.75 0 0 1 0 1.442l-2.846.813a3.75 3.75 0 0 0-2.576 2.576l-.813 2.846a.75.75 0 0 1-1.442 0l-.813-2.846a3.75 3.75 0 0 0-2.576-2.576l-2.846-.813a.75.75 0 0 1 0-1.442l2.846-.813A3.75 3.75 0 0 0 7.466 7.89l.813-2.846A.75.75 0 0 1 9 4.5ZM18 1.5a.75.75 0 0 1 .728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 0 1 0 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 0 1-1.456 0l-.258-1.036a2.625 2.625 0 0 0-1.91-1.91l-1.036-.258a.75.75 0 0 1 0-1.456l1.036-.258a2.625 2.625 0 0 0 1.91-1.91l.258-1.036A.75.75 0 0 1 18 1.5ZM16.5 15a.75.75 0 0 1 .712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 0 1 0 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 0 1-1.422 0l-.395-1.183a1.5 1.5 0 0 0-.948-.948l-1.183-.395a.75.75 0 0 1 0-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0 1 16.5 15Z" clip-rule="evenodd" />
+              </svg>
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+
+    {% if url_aviso %}
+    </a>
+    {% else %}
+    </div>
+    {% endif %}
+  </div>
+</aside>
+{% endif %}
+{% endwith %}

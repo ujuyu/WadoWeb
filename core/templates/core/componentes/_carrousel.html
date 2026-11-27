@@ -1,8 +1,8 @@
 <div class="w-full select-none">
-    {% if banners|length > 0 %}
+    {% if carrouseles|length > 0 %}
     <section 
         aria-roledescription="carousel" 
-        aria-label="Banners destacados"
+        aria-label="carrouseles destacados"
         class="relative mx-auto max-w-9xl p-1 md:p-12 lg:p-20 xl:p-24">
         
         {% include 'core/componentes/_blobs_background.html' %}
@@ -10,7 +10,7 @@
         <!-- Contenedor Alpine.js con soporte de teclado, temporizador y gestos táctiles -->
         <div x-data="{ 
                 active: 0, 
-                count: {{ banners|length }}, 
+                count: {{ carrouseles|length }}, 
                 timer: null,
                 delay: 4000,
                 touchStartX: 0,
@@ -86,7 +86,7 @@
             focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             
             <!-- Diapositivas Apiladas -->
-            {% for banner in banners %}
+            {% for carrousel in carrouseles %}
             <article 
                 x-show="active === {{ forloop.counter0 }}"
                 x-transition:enter="transition-opacity duration-700 ease-in-out"
@@ -97,34 +97,34 @@
                 x-transition:leave-end="opacity-0"
                 role="group"
                 aria-roledescription="slide"
-                aria-label="{{ forloop.counter }} de {{ banners|length }}"
+                aria-label="{{ forloop.counter }} de {{ carrouseles|length }}"
                 class="absolute inset-0 size-full"
                 {% if not forloop.first %}style="display: none;"{% endif %}
-                data-theme="{{banner.colorFondo}}">
+                data-theme="{{carrousel.colorFondo}}">
                 
                 <img 
-                    src="{{ banner.imagen.url }}" 
-                    alt="{{ banner.titulo|default:'Banner' }}" 
+                    src="{{ carrousel.imagen.url }}" 
+                    alt="{{ carrousel.titulo|default:'carrousel' }}" 
                     draggable="false"
                     class="size-full object-cover pointer-events-none" 
                     loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" />
                 
-                {% if banner.titulo or banner.descripcion %}
+                {% if carrousel.titulo or carrousel.descripcion %}
                 <!-- Degradado para mejorar la visibilidad -->
                 <div class="pointer-events-none absolute inset-0 flex flex-col justify-end 
                 bg-linear-to-t from-base-100 via-base-100/60 to-transparent transition-opacity 
                 duration-300
                 p-6 sm:p-8 md:p-12">
                     <div class="max-w-2xl">
-                        {% if banner.titulo %}
+                        {% if carrousel.titulo %}
                         <h2 class="mb-2 text-2xl font-extrabold tracking-tight 
                                     text-base-content/90 sm:text-3xl md:text-4xl lg:text-5xl">
-                            {{ banner.titulo }}
+                            {{ carrousel.titulo }}
                         </h2>
                         {% endif %}
-                        {% if banner.descripcion %}
+                        {% if carrousel.descripcion %}
                         <p class="text-sm font-medium text-base-content/90 sm:text-base md:text-lg">
-                            {{ banner.descripcion }}
+                            {{ carrousel.descripcion }}
                         </p>
                         {% endif %}
                     </div>
@@ -134,7 +134,7 @@
             {% endfor %}
 
             <!-- Botones Prev / Next (Ocultos en móvil, visibles en pantallas con puntero/hover) -->
-            {% if banners|length > 1 %}
+            {% if carrouseles|length > 1 %}
                 <div class="pointer-events-none absolute inset-0 z-10 hidden items-center justify-between px-5 md:flex">
                     <button 
                         type="button"
@@ -180,7 +180,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="size-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            <span>No se encontró ningún banner disponible.</span>
+            <span>No se encontró ningún carrousel disponible.</span>
         </div>
     {% endif %}
 </div>

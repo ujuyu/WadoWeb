@@ -51,7 +51,36 @@ class SiteConfiguration(models.Model): # Las bases de datos solo viven en las Ap
     def __str__(self):
         return "Configuración Global" # Representación legible del objeto en el admin de Django
     
-class Banner(models.Model):
+class RotuloAviso(models.Model):
+    texto = models.CharField(max_length=100, blank=False)
+    enlace = models.CharField(max_length=255, blank=True, null=True)
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Rotulo de Aviso"
+        verbose_name_plural = "Rotulo de Aviso"
+
+    def save(self, *args, **kwargs):
+        # Asegura que solo exista un registro en la base de datos
+        if not self.pk and RotuloAviso.objects.exists(): # Si ya existe una configuración, no permite crear otra
+            raise ValidationError('Solo puede existir un rotulo de aviso.') 
+        super().save(*args, **kwargs) # Llama al método save original para guardar el registro
+        # Esto hay que hacerlo para todas las columnas si se cachean
+        # cache.delete('rotulo_aviso_texto')
+        # cache.delete('rotulo_aviso_enlace')
+        # cache.delete('rotulo_aviso_activo')
+    def __str__(self):
+        return "Rotulo de Aviso" # Representación legible del objeto en el admin de Django
+
+    def delete(self, *args, **kwargs):
+        super().delete(*args, **kwargs)
+        # Esto hay que hacerlo para todas las columnas si se cachean
+        # cache.delete('rotulo_aviso_texto')
+        # cache.delete('rotulo_aviso_enlace')
+        # cache.delete('rotulo_aviso_activo')
+
+
+class Carrousel(models.Model):
     titulo = models.CharField(max_length=100, blank=True)
     descripcion = models.TextField(blank=True)
     colorFondo = models.CharField(
@@ -66,8 +95,9 @@ class Banner(models.Model):
 
     class Meta:
         ordering = ['orden']
-        verbose_name = "Banner"
-        verbose_name_plural = "Banners"
+        verbose_name = "Carrousel"
+        verbose_name_plural = "Carrouseles"
 
     def __str__(self):
         return self.titulo
+

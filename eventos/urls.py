@@ -5,7 +5,7 @@ app_name = "eventos"
 
 # 1. Rutas que se mostrarán en la navegación pública
 NAVEGACION_URLS = [
-    path('eventos/<slug:slug>/', EventoDetailView.as_view(), name='evento_detalle'),
+    path('<slug:slug>/', EventoDetailView.as_view(), name='evento_detalle'),
     path('', EventosPaginaView.as_view(), name='eventos')
 ]
 
