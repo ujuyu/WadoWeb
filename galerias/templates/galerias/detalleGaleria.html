@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ galeria.titulo }} | Galerías | WADO LGTBI+{% endblock %}
+{% block meta_description %}{{ galeria.descripcion|default:galeria.titulo|truncatechars:160 }}{% endblock %}
+
+{% block og_title %}{{ galeria.titulo }}{% endblock %}
+{% block og_description %}{{ galeria.descripcion|default:galeria.titulo }}{% endblock %}
+{% block og_image %}
+  {% if galeria.imagen_portada %}
+    {{ request.scheme }}://{{ request.get_host }}{{ galeria.imagen_portada.url }}
+  {% elif imagenes %}
+    {{ request.scheme }}://{{ request.get_host }}{{ imagenes.0.imagen.url }}
+  {% else %}
+    {{ block.super }}
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="h-2 w-full bg-gradient-rainbow"></div>
+<div class="w-full grid grid-cols-1
+            xl:grid-cols-[1fr_minmax(0,80rem)_1fr]
+            2xl:grid-cols-[minmax(0,15rem)_1fr_minmax(0,15rem)]
+            items-stretch">
+    {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-red-500" stroke_2="stroke-orange-500" stroke_3="stroke-yellow-400" %}
+
+    <div class="px-4 sm:px-6 pb-12"
+         x-data="{
+             imagenes: [],
+             abierto: false,
+             indice: 0,
+             init() {
+                 const el = document.getElementById('galeria-imagenes-data');
+                 if (el) {
+                     this.imagenes = JSON.parse(el.textContent);
+                 }
+             },
+             abrir(i) {
+                 this.indice = i;
+                 this.abierto = true;
+             },
+             cerrar() {
+                 this.abierto = false;
+             },
+             siguiente() {
+                 if (this.imagenes.length) {
+                     this.indice = (this.indice + 1) % this.imagenes.length;
+                 }
+             },
+             anterior() {
+                 if (this.imagenes.length) {
+                     this.indice = (this.indice - 1 + this.imagenes.length) % this.imagenes.length;
+                 }
+             },
+             get actual() {
+                 return this.imagenes[this.indice] || null;
+             }
+         }"
+         @keydown.window.escape="cerrar()"
+         @keydown.window.arrow-right="if (abierto) siguiente()"
+         @keydown.window.arrow-left="if (abierto) anterior()">
+        {% include 'componentes/_breadcrumbs.html' %}
+
+        <header class="card bg-base-100 card-border border-base-300 shadow-sm p-6 sm:p-8 mb-8">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="badge badge-primary badge-soft text-xs font-semibold">Galería</span>
+                <span class="badge badge-ghost text-xs">
+                    {{ imagenes|length }} {% if imagenes|length == 1 %}imagen{% else %}imágenes{% endif %}
+                </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-base-content tracking-tight mb-3">
+                {{ galeria.titulo }}
+            </h1>
+
+            {% if galeria.descripcion %}
+                <p class="text-base sm:text-lg text-base-content/80 leading-relaxed mb-4">
+                    {{ galeria.descripcion }}
+                </p>
+            {% endif %}
+
+            <div class="flex flex-wrap items-center gap-4 text-xs text-base-content/60 border-t border-base-200 pt-4">
+                <time datetime="{{ galeria.fecha_creacion|date:'c' }}">
+                    Creada el {{ galeria.fecha_creacion|date:"d \d\e F \d\e Y" }}
+                </time>
+                {% if galeria.autor %}
+                    <span>Por {{ galeria.autor.get_full_name|default:galeria.autor.username }}</span>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if imagenes %}
+            {{ imagenes_json|json_script:"galeria-imagenes-data" }}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {% for img in imagenes %}
+                    <button type="button"
+                            @click="abrir({{ forloop.counter0 }})"
+                            class="card bg-base-100 card-border border-base-300 shadow-sm hover:shadow-md transition-shadow overflow-hidden text-left group cursor-pointer">
+                        <figure class="aspect-4/3 bg-base-200 overflow-hidden">
+                            <img src="{{ img.imagen.url }}"
+                                 alt="{{ img.titulo|default:galeria.titulo }}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                 loading="lazy">
+                        </figure>
+                        {% if img.titulo or img.descripcion %}
+                            <div class="card-body p-4">
+                                {% if img.titulo %}
+                                    <h2 class="font-semibold text-base text-base-content">{{ img.titulo }}</h2>
+                                {% endif %}
+                                {% if img.descripcion %}
+                                    <p class="text-xs text-base-content/70 line-clamp-2">{{ img.descripcion }}</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </button>
+                {% endfor %}
+            </div>
+
+            <!-- Modal visor de imagen -->
+            <div x-show="abierto"
+                 x-cloak
+                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+                 @click.self="cerrar()"
+                 role="dialog"
+                 aria-modal="true">
+                <div class="relative max-w-5xl w-full bg-base-100 rounded-box shadow-2xl overflow-hidden">
+                    <button type="button"
+                            @click="cerrar()"
+                            class="btn btn-circle btn-sm btn-neutral absolute top-3 right-3 z-10"
+                            aria-label="Cerrar">
+                        ✕
+                    </button>
+
+                    <template x-if="actual">
+                        <div>
+                            <div class="relative bg-black flex items-center justify-center max-h-[75vh]">
+                                <img :src="actual.url" :alt="actual.titulo" class="max-h-[75vh] w-auto object-contain">
+
+                                <button type="button"
+                                        x-show="imagenes.length > 1"
+                                        @click.stop="anterior()"
+                                        class="btn btn-circle btn-sm sm:btn-md btn-neutral/80 absolute left-3"
+                                        aria-label="Imagen anterior">
+                                    ❮
+                                </button>
+                                <button type="button"
+                                        x-show="imagenes.length > 1"
+                                        @click.stop="siguiente()"
+                                        class="btn btn-circle btn-sm sm:btn-md btn-neutral/80 absolute right-3"
+                                        aria-label="Imagen siguiente">
+                                    ❯
+                                </button>
+                            </div>
+                            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-base-content" x-text="actual.titulo"></h3>
+                                    <p class="text-sm text-base-content/75" x-show="actual.descripcion" x-text="actual.descripcion"></p>
+                                </div>
+                                <div class="text-xs text-base-content/60 shrink-0">
+                                    <span x-show="actual.autor" x-text="'Subida por ' + actual.autor + ' · '"></span>
+                                    <span x-text="(indice + 1) + ' / ' + imagenes.length"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        {% else %}
+            <div class="card bg-base-100 card-border border-base-300 shadow-sm max-w-xl mx-auto my-8">
+                <div class="card-body items-center text-center py-10">
+                    <p class="text-base-content/70">Esta galería todavía no tiene imágenes visibles.</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="mt-8">
+            <a href="{% url 'galerias:galerias' %}" class="btn btn-outline btn-sm">
+                ← Volver a Galerías
+            </a>
+        </div>
+    </div>
+
+    {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-green-500" stroke_2="stroke-blue-500" stroke_3="stroke-purple-600" %}
+</div>
+{% endblock %}

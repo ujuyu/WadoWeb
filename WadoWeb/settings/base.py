@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "core.apps.CoreConfig", # La mejor práctica es registrar la clase nombreappConfig de cada app
     "noticias.apps.NoticiasConfig",
     "eventos.apps.EventosConfig",
+    "galerias.apps.GaleriasConfig",
     "theme.apps.ThemeConfig",
 
 ]

@@ -24,6 +24,7 @@ from django.conf.urls.static import static
 # 1. Rutas que se mostrarán en la navegación pública
 NAVBAR_URLS = [
     path('', include('core.urls'), name='home'),
+    path('galerias/', include('galerias.urls')),
 ]
 
 # 2. Rutas exclusivas para peticiones interactivas / HTMX (ocultas del menú)

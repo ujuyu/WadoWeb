@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Galerías | WADO LGTBI+{% endblock %}
+{% block meta_description %}Galerías de imágenes de eventos y actividades de WADO LGTBI+.{% endblock %}
+
+{% block content %}
+<section class="relative w-full overflow-hidden">
+    <div class="h-2 w-full bg-gradient-rainbow"></div>
+    <div class="w-full grid grid-cols-1
+                xl:grid-cols-[1fr_minmax(0,80rem)_1fr]
+                2xl:grid-cols-[minmax(0,15rem)_1fr_minmax(0,15rem)]
+                items-stretch">
+        {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-red-500" stroke_2="stroke-orange-500" stroke_3="stroke-yellow-400" %}
+        <div class="px-4 sm:px-6 pb-12">
+            {% include 'componentes/_breadcrumbs.html' %}
+            {% include 'componentes/_titulo_art.html' with titulo="Galerías" enlace=False %}
+
+            {% if galerias %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for galeria in galerias %}
+                        <a href="{{ galeria.get_absolute_url }}"
+                           class="card bg-base-100 card-border border-base-300 shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
+                            <figure class="aspect-video bg-base-200 overflow-hidden">
+                                {% if galeria.imagen_portada %}
+                                    <img src="{{ galeria.imagen_portada.url }}"
+                                         alt="{{ galeria.titulo }}"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                         loading="lazy">
+                                {% elif galeria.imagenes_visibles %}
+                                    <img src="{{ galeria.imagenes_visibles.0.imagen.url }}"
+                                         alt="{{ galeria.titulo }}"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                         loading="lazy">
+                                {% else %}
+                                    <div class="w-full h-full flex flex-col items-center justify-center text-base-content/40 gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="size-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                                        </svg>
+                                        <span class="text-xs font-medium">Sin imágenes aún</span>
+                                    </div>
+                                {% endif %}
+                            </figure>
+                            <div class="card-body p-5">
+                                <div class="flex items-center justify-between gap-2 text-xs text-base-content/60">
+                                    <time datetime="{{ galeria.fecha_creacion|date:'c' }}">
+                                        {{ galeria.fecha_creacion|date:"d/m/Y" }}
+                                    </time>
+                                    <span class="badge badge-primary badge-soft badge-sm">
+                                        {{ galeria.imagenes_visibles|length }} {% if galeria.imagenes_visibles|length == 1 %}imagen{% else %}imágenes{% endif %}
+                                    </span>
+                                </div>
+                                <h2 class="card-title text-lg font-bold text-base-content group-hover:text-primary transition-colors">
+                                    {{ galeria.titulo }}
+                                </h2>
+                                {% if galeria.descripcion %}
+                                    <p class="text-sm text-base-content/75 line-clamp-3">
+                                        {{ galeria.descripcion }}
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card bg-base-100 card-border border-base-300 shadow-sm max-w-xl mx-auto my-8">
+                    <div class="card-body items-center text-center py-12">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-12 text-base-content/40 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+                        </svg>
+                        <h2 class="card-title text-xl">Todavía no hay galerías publicadas</h2>
+                        <p class="text-base-content/70 text-sm">
+                            Cuando se publiquen nuevas galerías fotográficas aparecerán aquí.
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        {% include 'componentes/_bandas_laterales.html' with stroke_1="stroke-green-500" stroke_2="stroke-blue-500" stroke_3="stroke-purple-600" %}
+    </div>
+</section>
+{% endblock %}
