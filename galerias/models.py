@@ -17,12 +17,25 @@ def rutaImagenGaleria(instance, filename):
 class Galeria(models.Model):
     """Álbum o colección de imágenes administrado por el equipo del sitio."""
 
-    titulo = models.CharField(max_length=200, verbose_name="Título")
+    CATEGORIA_CHOICES = [
+        ("Eventos", "Eventos"),
+        ("Jornadas", "Jornadas"),
+        ("Talleres", "Talleres"),
+        ("Proyectos", "Proyectos"),
+        ("Otros", "Otros"),
+    ]
+
+    titulo = models.CharField(max_length=200, blank=True, verbose_name="Título")
     slug = models.SlugField(max_length=200, unique=True, blank=True, verbose_name="Slug (URL)")
     descripcion = models.TextField(blank=True, verbose_name="Descripción")
+    categoria = models.CharField(
+        max_length=30,
+        choices=CATEGORIA_CHOICES,
+        default="Eventos",
+        verbose_name="Categoría",
+    )
     imagen_portada = models.ImageField(
         upload_to="galerias/portadas/%Y/%m/",
-        blank=True,
         null=True,
         verbose_name="Imagen de portada",
     )
@@ -60,7 +73,7 @@ class Galeria(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.titulo
+        return self.titulo or f"Galería #{self.pk or 'nueva'}"
 
     def get_absolute_url(self):
         return reverse("galerias:galeria_detalle", kwargs={"slug": self.slug})

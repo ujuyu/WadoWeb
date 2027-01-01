@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ galeria.titulo }} | Galerías | WADO LGTBI+{% endblock %}
-{% block meta_description %}{{ galeria.descripcion|default:galeria.titulo|truncatechars:160 }}{% endblock %}
+{% block title %}{{ galeria.titulo|default:galeria }} | Galerías | WADO LGTBI+{% endblock %}
+{% block meta_description %}{{ galeria.descripcion|default:galeria|truncatechars:160 }}{% endblock %}
 
-{% block og_title %}{{ galeria.titulo }}{% endblock %}
-{% block og_description %}{{ galeria.descripcion|default:galeria.titulo }}{% endblock %}
+{% block og_title %}{{ galeria.titulo|default:galeria }}{% endblock %}
+{% block og_description %}{{ galeria.descripcion|default:galeria }}{% endblock %}
 {% block og_image %}
   {% if galeria.imagen_portada %}
     {{ request.scheme }}://{{ request.get_host }}{{ galeria.imagen_portada.url }}
@@ -63,13 +63,14 @@
         <header class="card bg-base-100 card-border border-base-300 shadow-sm p-6 sm:p-8 mb-8">
             <div class="flex flex-wrap items-center gap-2 mb-3">
                 <span class="badge badge-primary badge-soft text-xs font-semibold">Galería</span>
+                <span class="badge badge-secondary badge-sm font-bold text-secondary-content">{{ galeria.categoria }}</span>
                 <span class="badge badge-ghost text-xs">
                     {{ imagenes|length }} {% if imagenes|length == 1 %}imagen{% else %}imágenes{% endif %}
                 </span>
             </div>
 
             <h1 class="text-3xl sm:text-4xl font-extrabold text-base-content tracking-tight mb-3">
-                {{ galeria.titulo }}
+                {{ galeria.titulo|default:galeria }}
             </h1>
 
             {% if galeria.descripcion %}

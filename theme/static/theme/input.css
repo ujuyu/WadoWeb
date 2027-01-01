@@ -59,6 +59,19 @@
     }
   }
 
+  /* Oscurecer el resto de galerías al pasar el ratón por una */
+  .galerias-grid .galeria-card {
+    transition: filter 300ms ease, transform 300ms ease;
+  }
+
+  .galerias-grid:has(.galeria-card:hover) .galeria-card:not(:hover) {
+    filter: brightness(0.45);
+  }
+
+  .galerias-grid:not(:has(.galeria-card:hover)):has(.galeria-card:focus-within) .galeria-card:not(:focus-within) {
+    filter: brightness(0.45);
+  }
+
   /* Soporte CKEditor 5 en contenedores .prose */
   .prose figure.image {
     display: table;

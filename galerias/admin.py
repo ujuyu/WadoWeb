@@ -12,8 +12,8 @@ class ImagenGaleriaInline(admin.TabularInline):
 
 @admin.register(Galeria)
 class GaleriaAdmin(admin.ModelAdmin):
-    list_display = ("titulo", "publicada", "fecha_creacion", "autor", "total_imagenes")
-    list_filter = ("publicada", "fecha_creacion")
+    list_display = ("__str__", "categoria", "publicada", "fecha_creacion", "autor", "total_imagenes")
+    list_filter = ("categoria", "publicada", "fecha_creacion")
     search_fields = ("titulo", "descripcion")
     prepopulated_fields = {"slug": ("titulo",)}
     inlines = [ImagenGaleriaInline]

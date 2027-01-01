@@ -26,8 +26,13 @@ class GaleriasTests(TestCase):
         self.temp_media.cleanup()
 
     def test_relacion_many_to_one_y_slug_automatico(self):
-        galeria = Galeria.objects.create(titulo="Orgullo 2026", descripcion="Fotos del desfile")
+        galeria = Galeria.objects.create(
+            titulo="Orgullo 2026",
+            descripcion="Fotos del desfile",
+            categoria="Jornadas",
+        )
         self.assertEqual(galeria.slug, "orgullo-2026")
+        self.assertEqual(galeria.categoria, "Jornadas")
 
         img1 = ImagenGaleria.objects.create(
             galeria=galeria,
@@ -46,9 +51,22 @@ class GaleriasTests(TestCase):
         self.assertEqual(list(galeria.imagenes.all()), [img1, img2])
         self.assertEqual(img1.galeria, galeria)
 
-    def test_listado_y_detalle_galerias_y_navbar(self):
-        publica = Galeria.objects.create(titulo="Galería Pública", publicada=True)
+    def test_pagina_listado_filtrable_y_detalle(self):
+        publica = Galeria.objects.create(
+            titulo="Galería Pública",
+            descripcion="Descripción de prueba",
+            categoria="Talleres",
+            imagen_portada=crear_imagen_prueba("portada.png"),
+            publicada=True,
+        )
+        sin_titulo = Galeria.objects.create(
+            titulo="",
+            categoria="Proyectos",
+            imagen_portada=crear_imagen_prueba("portada2.png"),
+            publicada=True,
+        )
         oculta = Galeria.objects.create(titulo="Galería Oculta", publicada=False)
+
         ImagenGaleria.objects.create(
             galeria=publica,
             titulo="Visible",
@@ -62,16 +80,41 @@ class GaleriasTests(TestCase):
             visible=False,
         )
 
+        # Página principal de galerías con _listadoFiltrable.html
         url_listado = reverse("galerias:galerias")
+        url_htmx = reverse("galerias:htmx_ultimas_galerias")
         respuesta = self.client.get(url_listado)
         self.assertEqual(respuesta.status_code, 200)
-        self.assertContains(respuesta, "Galería Pública")
-        self.assertNotContains(respuesta, "Galería Oculta")
         self.assertContains(respuesta, f'href="{url_listado}"')
+        self.assertContains(respuesta, f'hx-get="{url_htmx}?filtrable=si"')
+        self.assertContains(respuesta, "galerias-grid")
+        for categoria, _ in Galeria.CATEGORIA_CHOICES:
+            self.assertContains(respuesta, categoria)
 
+        # Listado parcial HTMX filtrable
+        resp_htmx = self.client.get(f"{url_htmx}?filtrable=si")
+        self.assertEqual(resp_htmx.status_code, 200)
+        self.assertContains(resp_htmx, "Galería Pública")
+        self.assertContains(resp_htmx, f'href="{publica.get_absolute_url()}"')
+        self.assertContains(resp_htmx, f'href="{sin_titulo.get_absolute_url()}"')
+        self.assertContains(resp_htmx, "cat: 'Talleres'")
+        self.assertContains(resp_htmx, "coincide(cat, texto)")
+        self.assertContains(resp_htmx, "galeria-card")
+        self.assertContains(resp_htmx, "w-full h-auto block")
+        # El gradiente solo aparece una vez (para la galería con título, no para sin_titulo)
+        self.assertContains(resp_htmx, "bg-linear-to-t", count=1)
+        self.assertNotContains(resp_htmx, "Galería Oculta")
+
+        # Parámetro opcional numero
+        resp_limitado = self.client.get(f"{url_htmx}?numero=1")
+        self.assertEqual(resp_limitado.status_code, 200)
+        self.assertContains(resp_limitado, "galeria-card", count=1)
+
+        # Detalle público y oculto
         detalle = self.client.get(publica.get_absolute_url())
         self.assertEqual(detalle.status_code, 200)
         self.assertContains(detalle, "Visible")
+        self.assertContains(detalle, "Talleres")
         self.assertNotContains(detalle, "No visible")
 
         detalle_oculta = self.client.get(oculta.get_absolute_url())

@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import GaleriasPaginaView, GaleriaDetailView
+from .views import GaleriasPaginaView, GaleriaDetailView, GaleriasView
 
 app_name = "galerias"
 
@@ -10,6 +10,8 @@ NAVEGACION_URLS = [
 ]
 
 # 2. Rutas exclusivas para peticiones interactivas / HTMX (ocultas del menú)
-HTMX_URLS = []
+HTMX_URLS = [
+    path('htmx/ultimas/', GaleriasView.as_view(), name='htmx_ultimas_galerias'),
+]
 
 urlpatterns = NAVEGACION_URLS + HTMX_URLS
